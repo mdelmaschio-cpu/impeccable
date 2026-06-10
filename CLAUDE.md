@@ -17,6 +17,8 @@ There is **one** user-invocable skill, `impeccable`, with **23 commands** undern
 - `scripts/pin.mjs` — creates/removes lightweight redirect shims so users can have `/audit` as a standalone shortcut that delegates to `/impeccable audit`.
 - `scripts/cleanup-deprecated.mjs` — runs once after an update to remove leftover files from renamed/merged commands.
 
+`skill/reference/` also contains two internal reference files that are **not** sub-commands and do not appear in the router table: `codex.md` (a design codex / style reference) and `interaction-design.md` (interaction design principles). These are loaded by the skill as supporting context, not invoked by users directly.
+
 **Do not add standalone skills** unless there's a strong reason. The consolidation was deliberate: the `/` menu pollution problem is real and gets worse as users install more plugins.
 
 ### Register (brand vs product)
@@ -36,12 +38,14 @@ Sub-command reference files add a short `## Register` section near the top *only
 
 Plain hand-written CSS, no Tailwind. Imported into Astro pages/layouts via frontmatter `import` statements; Vite resolves `@import` chains automatically.
 
-The CSS architecture (under `site/styles/`):
+The core CSS architecture (under `site/styles/`):
 - `main.css` — Main entry point, imports the partials and defines tokens/reset
 - `workflow.css` — Commands section, glass terminal, magazine spread styles
 - `sub-pages.css` — `/docs`, `/anti-patterns`, `/tutorials`, detail pages
 - `tokens.css` — OKLCH color tokens (ink, charcoal, ash, mist, cream, accent)
 - `footer.css` — shared across all pages, imported in `Base.astro`
+
+`site/styles/` also contains additional partial files for newer sections of the site (kinpaku-themed variants, `design-system.css`, `live-mode*.css`, `skill-demos.css`, and others). Check the directory before adding new styles — the partial you need may already exist.
 
 Edit any of these directly and the dev server hot-reloads. No rebuild needed for CSS changes.
 
@@ -82,7 +86,7 @@ The dev server runs Astro (`astro dev`). Editing files in `site/content/skills/`
 
 ## Deployment
 
-Hosted on Cloudflare Pages. Static assets served from `build/`, API routes handled via `_redirects` rewrites (JSON) and Pages Functions (downloads).
+Hosted on Cloudflare Pages. Static assets served from `build/`, API routes handled via `_redirects` rewrites (JSON) and Pages Functions (downloads). The Pages Functions source lives in `functions/` (download endpoints and other API routes).
 
 ```bash
 bun run deploy     # Build + deploy to Cloudflare Pages
@@ -118,6 +122,8 @@ Source files use placeholders that get replaced per-provider:
 - `{{command_prefix}}` — `/` or `$` depending on provider
 - `{{available_commands}}` — auto-populated list of commands (from `IMPECCABLE_SUB_COMMANDS` in `scripts/lib/utils.js`)
 - `{{scripts_path}}` — provider-aware path to the skill's scripts directory
+
+**Note:** `IMPECCABLE_SUB_COMMANDS` in `scripts/lib/utils.js` must list all sub-commands. It currently lags behind `command-metadata.json` and the SKILL.src.md router table — `craft`, `init`, `live`, and `extract` are present in metadata/router but missing from `utils.js`. When adding commands or auditing the build, verify this array is complete.
 
 ### Harness output directories are tracked
 
@@ -331,6 +337,14 @@ bun run build && bun run build:browser && bun run build:extension && bun run tes
 - **Computed colors aren't normalized in jsdom**: `parseGradientColors()` handles both hex and rgb forms.
 
 Reference rules to copy from: `side-tab` (border, ~line 312), `low-contrast` (color + gradient, ~line 339), `icon-tile-stack` (sibling relationship, ~line 425), `flat-type-hierarchy` (page-level, ~line 1080).
+
+## Additional directories
+
+- `functions/` — Cloudflare Pages Functions (API routes for downloads and other server-side endpoints). Deployed alongside the static site automatically.
+- `demos/` — Example projects used for manual testing and showcases. Each demo has its own `PRODUCT.md` and `DESIGN.md` so the skill can be exercised in a realistic project context.
+- `plugin/` — Built/packaged skill output for an additional distribution channel (contains `skills/impeccable/` subtree). Refreshed by `bun run build`.
+- `tools/` — One-off utility scripts (e.g. `live-loop.mjs`). Not part of any published package.
+- `docs/` — Internal development notes and planning documents. Not published to the site.
 
 ## Evals Framework (separate private repo)
 
