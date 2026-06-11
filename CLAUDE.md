@@ -19,6 +19,8 @@ There is **one** user-invocable skill, `impeccable`, with **23 commands** undern
 
 **Do not add standalone skills** unless there's a strong reason. The consolidation was deliberate: the `/` menu pollution problem is real and gets worse as users install more plugins.
 
+Note on command counts: `scripts/lib/utils.js`'s `IMPECCABLE_SUB_COMMANDS` constant lists 19 entries — it intentionally omits `craft`, `init`, `extract`, `live`, and `codex`, which are handled separately in the build pipeline. The canonical count of 23 comes from `skill/scripts/command-metadata.json`.
+
 ### Register (brand vs product)
 
 Every design task belongs to one of two registers:
